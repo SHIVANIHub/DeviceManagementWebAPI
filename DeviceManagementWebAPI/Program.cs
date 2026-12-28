@@ -1,0 +1,58 @@
+
+using DeviceManagementWebAPI.Filters;
+using DeviceManagementWebAPI.Middleware;
+using DeviceManagementWebAPI.Services;
+using DeviceManagementWebAPI.Storage;
+using System.Text.Json.Serialization;
+
+namespace DeviceManagementWebAPI;
+
+// Provides the application entry point and dependency injection configuration.
+public class Program
+{
+    // Builds the web host, registers application services, and starts the API.
+    public static void Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+
+        // Registers MVC controllers for attribute-routed API endpoints.
+        //// builder.Services.AddControllers();
+        // The converter writes enum names such as "Switch" and "Online" instead of numbers.
+        builder.Services.AddControllers()
+            .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+        // Registers the development OpenAPI document endpoint.
+        builder.Services.AddOpenApi();
+
+        ////Dependency Injection (DI): is a design pattern that allows a class to receive its dependencies from an external source rather than creating them itself.
+        // Registers the device service that contains lifecycle business rules.
+        builder.Services.AddSingleton<IDeviceService, DeviceService>();
+        // Registers the singleton inventory(Singleton only for In-memory storage initially, later will use Scoped DbContext) so data survives across requests.
+        builder.Services.AddSingleton<IDeviceStore, InMemoryDeviceStore>();
+        
+        // Registers the action filter used to audit controller calls.
+        builder.Services.AddScoped<AuditActionFilter>();
+        // Registers the filter that validates device names before controller actions run.
+        builder.Services.AddScoped<DeviceNameValidationActionFilter>();
+
+        var app = builder.Build();
+
+        // Maps the OpenAPI document only in the development environment.
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+        }
+
+        // Adds request timing and structured request logging to the pipeline.
+        app.UseMiddleware<RequestLoggingMiddleware>();
+        // Redirects HTTP requests to HTTPS using the launch profile settings.
+        app.UseHttpsRedirection();
+        // Enables authorization middleware for future secured endpoints.
+        app.UseAuthorization();
+        // Maps controller routes into the request pipeline.
+        app.MapControllers();
+
+        // Kestral server starts listening for HTTP requests.
+        app.Run();
+    }
+}
