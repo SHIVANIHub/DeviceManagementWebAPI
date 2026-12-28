@@ -77,6 +77,9 @@ Content-Type: application/json
 {"configuration":"hostname Switch-101; interface vlan 10; description management"}
 ```
 
+<img width="1917" height="1077" alt="image" src="https://github.com/user-attachments/assets/8c9fe83c-01b7-41d6-a936-31cb99a04f4a" />
+
+
 ## Structure
 
 - `Models` contains the device model, enums, and request-binding models.
