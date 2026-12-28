@@ -176,3 +176,53 @@ DELETE {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}
 
 ### Decommission a device with an invalid name - expected 400 Bad Request
 DELETE {{DeviceManagementWebAPI_HostAddress}}/api/devices/Router
+
+
+
+###-------------(for Data Annotations Validation PR: dev/shivani/feature/model-validation_data-annotations)----------------------
+### Reject a device with missing required fields  - expected 400 Bad Request
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "TestSwitch-902",
+  "deviceType": "Switch",
+  "state": "Online",
+  "maintenanceMode": false
+}
+
+###
+
+### Reject a device with an invalid device type - expected 400 Bad Request
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "TestSwitch-903",
+  "deviceType": "NotADeviceType",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4",
+  "state": "Online",
+  "maintenanceMode": false
+}
+
+###
+
+### Reject a missing firmware version - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/firmware
+Content-Type: application/json
+
+{
+}
+
+###
+
+### Reject a missing configuration - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/configuration
+Content-Type: application/json
+
+{
+}
+
+###
+###---------------------End of Data Annotations Validation PR: dev/shivani/feature/model-validation_data-annotations--------------------------------------
