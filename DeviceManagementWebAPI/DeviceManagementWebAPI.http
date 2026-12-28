@@ -1,0 +1,178 @@
+@DeviceManagementWebAPI_HostAddress = http://localhost:5287
+@TestDeviceName = TestSwitch-901
+@MissingDeviceName = Switch-999
+
+### Get all seeded devices
+GET {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Accept: application/json
+
+###
+
+### Get an existing device
+GET {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch-101
+Accept: application/json
+
+###
+
+### Get a missing device - expected 404 Not Found
+GET {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{MissingDeviceName}}
+Accept: application/json
+
+###
+
+### Reject a device name without a numeric ID - expected 400 Bad Request
+GET {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch
+Accept: application/json
+
+###
+
+### Create a valid device - expected 201 Created
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "{{TestDeviceName}}",
+  "deviceType": "Switch",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4",
+  "state": "Online",
+  "maintenanceMode": false,
+  "configuration": null
+}
+
+###
+
+### Create the same device again - expected 409 Conflict
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "{{TestDeviceName}}",
+  "deviceType": "Switch",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4",
+  "state": "Online",
+  "maintenanceMode": false,
+  "configuration": null
+}
+
+###
+
+### Reject a device with an invalid name - expected 400 Bad Request
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "InvalidDeviceName",
+  "deviceType": "Switch",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4",
+  "state": "Online",
+  "maintenanceMode": false,
+  "configuration": null
+}
+
+###
+
+### Enter maintenance for the test device - expected 204 No Content
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/maintenance
+
+###
+
+### Enter maintenance again - expected 400 Bad Request since the device is already in maintenance
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/maintenance
+
+###
+
+### Enter maintenance for a missing device - expected 400 Bad Request
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{MissingDeviceName}}/maintenance
+
+###
+
+### Upgrade firmware while in maintenance - expected 204 No Content
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/firmware
+Content-Type: application/json
+
+{
+  "firmwareVersion": "17.9.5"
+}
+
+###
+
+### Reject a blank firmware version - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/firmware
+Content-Type: application/json
+
+{
+  "firmwareVersion": ""
+}
+
+###
+
+### Exit maintenance for the test device - expected 204 No Content
+DELETE {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/maintenance
+
+###
+
+### Exit maintenance while already online - expected 400 Bad Request
+DELETE {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/maintenance
+
+###
+
+### Reject firmware upgrade while online - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/firmware
+Content-Type: application/json
+
+{
+  "firmwareVersion": "17.9.6"
+}
+
+###
+
+### Reject configuration while online - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/configuration
+Content-Type: application/json
+
+{
+  "configuration": "enabled=true"
+}
+
+###
+
+### Enter maintenance before configuring again - expected 204 No Content
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/maintenance
+
+###
+
+### Apply configuration while in maintenance - expected 204 No Content
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/configuration
+Content-Type: application/json
+
+{
+  "configuration": "enabled=true"
+}
+
+###
+
+### Reject a blank configuration - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}/configuration
+Content-Type: application/json
+
+{
+  "configuration": ""
+}
+
+###
+
+### Decommission the test device - expected 204 No Content
+DELETE {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}
+
+###
+
+### Decommission the same device again - expected 404 Not Found
+DELETE {{DeviceManagementWebAPI_HostAddress}}/api/devices/{{TestDeviceName}}
+
+###
+
+### Decommission a device with an invalid name - expected 400 Bad Request
+DELETE {{DeviceManagementWebAPI_HostAddress}}/api/devices/Router

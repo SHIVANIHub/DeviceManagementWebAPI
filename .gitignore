@@ -1,0 +1,30 @@
+# Build output
+**/bin/
+**/obj/
+
+# Visual Studio and user-specific files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test results and coverage output
+**/TestResults/
+*.trx
+coverage/
+
+# Rider and other IDE files
+.idea/
+
+# Local environment and secrets
+.env
+.env.*
+!*.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
