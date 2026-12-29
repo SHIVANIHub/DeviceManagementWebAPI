@@ -86,12 +86,19 @@ This document records the concepts already implemented in the API and the remain
 
 **Goal:** Stop exposing the domain model directly through the HTTP API.
 
-- [ ] Add request DTOs such as `CreateDeviceRequest`.
-- [ ] Add response DTOs such as `DeviceResponse`.
-- [ ] Keep internal state and server-managed properties out of client input.
-- [ ] Move or adapt validators to request DTOs.
-- [ ] Add explicit mapping between DTOs and domain models.
-- [ ] Update API examples and tests to use the DTO contracts.
+DTOs are needed because the domain model represents internal application state, while an API
+contract represents the smaller, stable set of data that clients are allowed to send and receive.
+Keeping those shapes separate prevents clients from setting sensitive server-managed values such as operational
+state or maintenance mode, avoids exposing sensitive internal fields when the domain changes, and lets the API
+evolve without requiring clients to understand the business model. The DTO is like a package label:
+it contains exactly what crosses the boundary, while the domain model remains protected inside the application.
+
+- [x] Add request DTOs such as `CreateDeviceRequest`.
+- [x] Add response DTOs such as `DeviceResponse`.
+- [x] Keep internal state and server-managed properties out of client input.
+- [x] Move or adapt validators to request DTOs.
+- [x] Add explicit mapping between DTOs and domain models.
+- [x] Update API examples and tests to use the DTO contracts.
 
 **Concepts learned:** API contracts, encapsulation, mapping, and backward-compatible model design.
 

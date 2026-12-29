@@ -1,4 +1,5 @@
-using DeviceManagementWebAPI.Models;
+using DeviceManagementWebAPI.DTOContracts;
+
 // Imports AbstractValidator and RuleFor for declaring fluent model-validation rules.
 using FluentValidation;
 
