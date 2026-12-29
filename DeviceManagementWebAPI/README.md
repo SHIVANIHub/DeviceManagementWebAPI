@@ -92,7 +92,8 @@ Content-Type: application/json
 
 ## Structure
 
-- `Models` contains the device model, enums, and request-binding models.
+- `Models` contains the internal device model and enums.
+- `DTOContracts` contains the request and response contracts used at the HTTP boundary.
 - `Storage` contains the thread-safe in-memory inventory.
 - `Services` contains business rules and the service contract.
 - `Controllers` contains the HTTP API.
@@ -101,7 +102,7 @@ Content-Type: application/json
 
 ## Future phases
 
-Validation, DTO separation, global exception handling, JWT authentication, Asynchronous programming, EF Core persistence, migrations, and automated tests can be added without changing the public intent of the service layer.
+Global exception handling, JWT authentication, asynchronous programming, EF Core persistence, and migrations can be added without changing the public intent of the service layer.
 
 ## Fluent Validation (feature/model-validation_fluent-validation)
 
@@ -123,7 +124,7 @@ This branch adds FluentValidation for request-model validation. Validation is pe
 
 - The project references `FluentValidation.AspNetCore` version `11.3.1` in `DeviceManagementWebAPI.csproj`. This package provides the FluentValidation rules and ASP.NET Core integration.
 - `Program.cs` calls `AddFluentValidationAutoValidation()`. This connects FluentValidation to ASP.NET Core model binding and adds validation failures to `ModelState`.
-- `Program.cs` calls `AddValidatorsFromAssemblyContaining<DeviceValidator>()`. This scans the validator assembly and registers all discovered validators with dependency injection.
+- `Program.cs` calls `AddValidatorsFromAssemblyContaining<CreateDeviceRequestValidator>()`. This scans the validator assembly and registers all discovered validators with dependency injection.
 - `DevicesController` uses `[ApiController]`, so invalid model state produces an automatic HTTP 400 response before an action runs. Its request-body models are validated as follows:
   - `DeviceValidator` validates `Device` creation requests. It checks the device name is present, 3–50 characters, and matches `Word-123`; checks that `DeviceType` is a defined enum value; and bounds `Sku` and `FirmwareVersion`.
   - `FirmwareUpgradeRequestValidator` validates `FirmwareUpgradeRequest`, requiring a firmware version between 1 and 50 characters.

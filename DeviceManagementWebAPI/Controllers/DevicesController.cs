@@ -1,5 +1,6 @@
 using DeviceManagementWebAPI.Filters;
-using DeviceManagementWebAPI.Models;
+//using DeviceManagementWebAPI.Models;
+using DeviceManagementWebAPI.DTOContracts;
 using DeviceManagementWebAPI.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,23 +16,31 @@ public sealed class DevicesController(IDeviceService deviceService) : Controller
 {
     // Returns every seeded(hardcoded) or newly created device.
     [HttpGet]
-    public ActionResult<IReadOnlyCollection<Device>> GetAll() => Ok(deviceService.GetAll());
+    /* without DTO:
+     * public ActionResult<IReadOnlyCollection<Device>> GetAll() => Ok(deviceService.GetAll());
+     */
+    // with DTO: DeviceResponse is a DTO that represents the device data to be returned to the client. The ToResponse() method is used to convert each Device object to a DeviceResponse object before returning it in the response.
+    //wherever "DeviceResponse" class is used in this file, it is a DTO that is being replaced with the domain model "Device" class. 
+    public ActionResult<IReadOnlyCollection<DeviceResponse>> GetAll() =>
+        Ok(deviceService.GetAll().Select(device => device.ToResponse()).ToArray());
 
     // Returns status details for one device selected through model binding.
     [HttpGet("{deviceName}")]
     [ServiceFilter(typeof(DeviceNameValidationActionFilter))]
-    public ActionResult<Device> GetDeviceStatus(string deviceName)
+    public ActionResult<DeviceResponse> GetDeviceStatus(string deviceName)
     {
         var device = deviceService.GetDeviceStatus(deviceName);
-        return device == null ? NotFound() : Ok(device);
+        return device == null ? NotFound() : Ok(device.ToResponse());
     }
 
     // Creates a device from the JSON request body. DeviceValidator runs automatically
     // during model binding before this action is entered.
     [HttpPost]
     [ServiceFilter(typeof(DeviceNameValidationActionFilter))]
-    public ActionResult<Device> CreateDevice([FromBody] Device device)
+    public ActionResult<DeviceResponse> CreateDevice([FromBody] CreateDeviceRequest request)
     {
+        var device = request.ToDomain();
+
         // Ask the service to save the device. The service returns false when another device
         // already has the same name, so the API can return a clear conflict response.
         if (!deviceService.CreateDevice(device))
@@ -43,7 +52,7 @@ public sealed class DevicesController(IDeviceService deviceService) : Controller
         // nameof(GetDeviceStatus) identifies the endpoint that can later retrieve this device.
         // The anonymous object supplies the deviceName value for that endpoint's URL.
         // The final device argument places the newly created device in the response body.
-        return CreatedAtAction(nameof(GetDeviceStatus), new { deviceName = device.DeviceName }, device);
+        return CreatedAtAction(nameof(GetDeviceStatus), new { deviceName = device.DeviceName }, device.ToResponse());
     }
 
     // Places the selected device into maintenance mode.
