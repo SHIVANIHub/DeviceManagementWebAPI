@@ -26,12 +26,15 @@ public sealed class DevicesApiTests
               "deviceName": "{{deviceName}}",
               "deviceType": "Switch",
               "sku": "Cisco",
-              "firmwareVersion": "17.9.4",
-              "state": "Online",
-              "maintenanceMode": false,
-              "configuration": null
+              "firmwareVersion": "17.9.4"
             }
             """));
+        /*
+         * These were part of the Device domain model (before DTO), but they are not part of the CreateDeviceRequest contract DTO. The API ignores these properties when creating a device.
+         * "state": "Online",
+         * "maintenanceMode": false,
+         * "configuration": null
+         */
 
         var getResponse = await client.GetAsync($"/api/devices/{deviceName}");
 
@@ -74,11 +77,13 @@ public sealed class DevicesApiTests
         {
           "deviceName": "{{deviceName}}",
           "deviceType": "Switch",
-          "sku": "Cisco",
-          "firmwareVersion": "17.9.4",
-          "state": "Online"
+          "sku": "Cisco",    
+          "firmwareVersion": "17.9.4"
         }
         """;
+        /* This property is not part of the CreateDeviceRequest contract DTO, but it was part of the Device domain model (before DTO). The API ignores this property when creating a device, so it is safe to include it in the request body for testing purposes.
+                "state": "Online"
+          */
 
         var firstResponse = await client.PostAsync("/api/devices", JsonContent(requestJson));
         var duplicateResponse = await client.PostAsync("/api/devices", JsonContent(requestJson));

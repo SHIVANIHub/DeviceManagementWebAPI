@@ -293,3 +293,31 @@ Content-Type: application/json
 ###
 
 ###---------------------end of branch: feature/model-validation_fluent-validation---------------------
+
+
+###---------------------start of branch feature/dto---------------------
+### DTO contract: create a device using only client-owned fields - expected 201 Created
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "TestSwitch-906",
+  "deviceType": "Switch",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4"
+}
+
+###
+
+### DTO contract: retrieve the created device and inspect the response DTO - expected 200 OK
+GET {{DeviceManagementWebAPI_HostAddress}}/api/devices/TestSwitch-906
+Accept: application/json
+
+###
+
+### DTO contract: server-managed fields are returned by the response contract
+### The response should include state, maintenanceMode, and configuration values.
+GET {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch-101
+Accept: application/json
+
+###---------------------end of branch feature/dto---------------------

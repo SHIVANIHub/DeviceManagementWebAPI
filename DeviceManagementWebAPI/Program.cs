@@ -30,9 +30,9 @@ public class Program
         // and add failures to ModelState before controller actions run.
         builder.Services.AddFluentValidationAutoValidation();
         // Discovers and registers validators from the application's validator assembly.
-        // Scans the assembly containing DeviceValidator and registers every FluentValidation
+        // Scans the assembly containing CreateDeviceRequestValidator (DTO level) and registers every FluentValidation
         // validator it finds so validators can be resolved through dependency injection.
-        builder.Services.AddValidatorsFromAssemblyContaining<DeviceValidator>();
+        builder.Services.AddValidatorsFromAssemblyContaining<CreateDeviceRequestValidator>();
 
         // Registers the development OpenAPI document endpoint.
         builder.Services.AddOpenApi();
