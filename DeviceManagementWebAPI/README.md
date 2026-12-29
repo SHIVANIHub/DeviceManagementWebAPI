@@ -36,6 +36,16 @@ The development launch profiles expose HTTP on `http://localhost:5287` and HTTPS
 
 OpenAPI is available in development through the configured ASP.NET Core OpenAPI endpoint.
 
+## Run tests
+
+From the repository root, restore and run the automated unit and API integration tests:
+
+```powershell
+dotnet test .\DeviceManagementWebAPI.Tests\DeviceManagementWebAPI.Tests.csproj
+```
+
+The same test project runs automatically for pushes and pull requests through the GitHub Actions workflow in `.github/workflows/dotnet-test.yml`.
+
 ## Endpoints
 
 | Method | Route | Description |

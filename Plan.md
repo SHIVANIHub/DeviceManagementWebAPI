@@ -63,18 +63,22 @@ This document records the concepts already implemented in the API and the remain
 
 - [x] Solution builds successfully on .NET 9.
 - [x] Manual endpoint scenarios are documented in `DeviceManagementWebAPI.http`.
+- [x] Dedicated `DeviceManagementWebAPI.Tests` project targets .NET 9.
+- [x] Unit tests cover validators, storage isolation, duplicate handling, and service lifecycle rules.
+- [x] API integration tests cover creation, retrieval, validation failures, conflicts, missing devices, and lifecycle status codes.
+- [x] `dotnet test` passes with 11 tests.
 
 ## Remaining roadmap
 
 ### Phase 1 — Automated tests and baseline quality
 
-**Goal:** Protect the existing behavior before structural changes are introduced.
+**Goal:** Protect the existing behavior before structural changes are introduced. **Completed.**
 
-- [ ] Add unit tests for the device service and in-memory store.
-- [ ] Add validator tests for valid and invalid requests.
-- [ ] Add API integration tests for status codes, response bodies, and lifecycle transitions.
-- [ ] Cover duplicate, missing-device, invalid-state, and maintenance-mode scenarios.
-- [ ] Add a repeatable test command to the solution documentation and CI.
+- [x] Add unit tests for the device service and in-memory store.
+- [x] Add validator tests for valid and invalid requests.
+- [x] Add API integration tests for status codes, response bodies, and lifecycle transitions.
+- [x] Cover duplicate, missing-device, invalid-state, and maintenance-mode scenarios.
+- [x] Add a repeatable test command to the solution documentation and CI.
 
 **Concepts learned:** test boundaries, unit testing, integration testing, test fixtures, and regression protection.
 
