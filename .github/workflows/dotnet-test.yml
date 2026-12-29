@@ -1,0 +1,31 @@
+name: .NET tests
+# This GitHub Actions workflow automatically validates the API and its automated
+# tests whenever changes are pushed or a pull request is opened or updated.
+# It installs .NET 9, restores the test project's dependencies, and builds and
+# runs all tests in Release configuration. A failed test or build causes the
+# workflow to fail, helping prevent unverified changes from being merged.
+# The equivalent local command is:
+# dotnet test DeviceManagementWebAPI.Tests/DeviceManagementWebAPI.Tests.csproj --configuration Release
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore test project
+        run: dotnet restore DeviceManagementWebAPI.Tests/DeviceManagementWebAPI.Tests.csproj
+
+      - name: Build and run tests
+        run: dotnet test DeviceManagementWebAPI.Tests/DeviceManagementWebAPI.Tests.csproj --no-restore --configuration Release
