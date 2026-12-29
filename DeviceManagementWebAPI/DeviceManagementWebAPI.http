@@ -226,3 +226,70 @@ Content-Type: application/json
 
 ###
 ###---------------------End of Data Annotations Validation PR: dev/shivani/feature/model-validation_data-annotations--------------------------------------
+
+
+###---------------------start of branch: feature/model-validation_fluent-validation---------------------
+
+### FluentValidation: reject a device with missing required values - expected 400 Bad Request
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "TestSwitch-904",
+  "deviceType": "Switch",
+  "state": "Online",
+  "maintenanceMode": false
+}
+
+###
+
+### FluentValidation: reject a device with an invalid name format - expected 400 Bad Request
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "InvalidDeviceName",
+  "deviceType": "Switch",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4",
+  "state": "Online",
+  "maintenanceMode": false
+}
+
+###
+
+### FluentValidation: reject a device with an invalid enum value - expected 400 Bad Request
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "TestSwitch-905",
+  "deviceType": "NotADeviceType",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4",
+  "state": "Online",
+  "maintenanceMode": false
+}
+
+###
+
+### FluentValidation: reject a firmware request with a missing version - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch-101/firmware
+Content-Type: application/json
+
+{
+}
+
+###
+
+### FluentValidation: reject a configuration request with an empty value - expected 400 Bad Request
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch-101/configuration
+Content-Type: application/json
+
+{
+  "configuration": ""
+}
+
+###
+
+###---------------------end of branch: feature/model-validation_fluent-validation---------------------

@@ -1,6 +1,11 @@
 
 using DeviceManagementWebAPI.Filters;
 using DeviceManagementWebAPI.Middleware;
+using DeviceManagementWebAPI.Validators;
+// Provides the FluentValidation interfaces used when registering validators.
+using FluentValidation;
+// Provides ASP.NET Core integration for automatic request model validation.
+using FluentValidation.AspNetCore;
 using DeviceManagementWebAPI.Services;
 using DeviceManagementWebAPI.Storage;
 using System.Text.Json.Serialization;
@@ -20,6 +25,14 @@ public class Program
         // The converter writes enum names such as "Switch" and "Online" instead of numbers.
         builder.Services.AddControllers()
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+        // Enables FluentValidation to execute validators during ASP.NET Core model binding
+        // and add failures to ModelState before controller actions run.
+        builder.Services.AddFluentValidationAutoValidation();
+        // Discovers and registers validators from the application's validator assembly.
+        // Scans the assembly containing DeviceValidator and registers every FluentValidation
+        // validator it finds so validators can be resolved through dependency injection.
+        builder.Services.AddValidatorsFromAssemblyContaining<DeviceValidator>();
 
         // Registers the development OpenAPI document endpoint.
         builder.Services.AddOpenApi();
