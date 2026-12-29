@@ -7,6 +7,7 @@ namespace DeviceManagementWebAPI.Controllers;
 
 // Exposes HTTP endpoints for the device inventory and lifecycle operations.
 [ApiController]
+// Enables automatic model-state responses when FluentValidation adds request failures.
 [Route("api/devices")]
 [ServiceFilter(typeof(AuditActionFilter))]
 //Constructor Injection: provides the controller with a reference to the device service, which contains the business logic for managing devices.
@@ -25,7 +26,8 @@ public sealed class DevicesController(IDeviceService deviceService) : Controller
         return device == null ? NotFound() : Ok(device);
     }
 
-    // Creates a device from the JSON request body.
+    // Creates a device from the JSON request body. DeviceValidator runs automatically
+    // during model binding before this action is entered.
     [HttpPost]
     [ServiceFilter(typeof(DeviceNameValidationActionFilter))]
     public ActionResult<Device> CreateDevice([FromBody] Device device)
@@ -55,11 +57,13 @@ public sealed class DevicesController(IDeviceService deviceService) : Controller
     public IActionResult ExitMaintenance(string deviceName) => deviceService.ExitMaintenance(deviceName) ? NoContent() : BadRequest("The device must exist and be in maintenance.");
 
     // Replaces the firmware version while the device is in maintenance mode.
+    // FirmwareUpgradeRequestValidator runs automatically for the body model.
     [HttpPut("{deviceName}/firmware")]
     [ServiceFilter(typeof(DeviceNameValidationActionFilter))]
     public IActionResult UpgradeFirmware(string deviceName, [FromBody] FirmwareUpgradeRequest request) => deviceService.UpgradeFirmware(deviceName, request.FirmwareVersion) ? NoContent() : BadRequest("The device must exist, be in maintenance, and receive a firmware version.");
 
     // Replaces the dummy configuration while the device is in maintenance mode.
+    // DeviceConfigurationRequestValidator runs automatically for the body model.
     [HttpPut("{deviceName}/configuration")]
     [ServiceFilter(typeof(DeviceNameValidationActionFilter))]
     public IActionResult Configure(string deviceName, [FromBody] DeviceConfigurationRequest request) => deviceService.Configure(deviceName, request.Configuration) ? NoContent() : BadRequest("The device must exist, be in maintenance, and receive configuration.");
