@@ -321,3 +321,48 @@ GET {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch-101
 Accept: application/json
 
 ###---------------------end of branch feature/dto---------------------
+
+
+###---------------------start of Phase 3: Global Exception Handling: consistent errors and API documentation---------------------
+### Phase 3 examples verify the RFC 7807 media type, status codes, titles, and structured response bodies.
+### Validation failure - expected 400 application/problem+json with an errors object
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "InvalidDeviceName",
+  "deviceType": "Switch",
+  "sku": "",
+  "firmwareVersion": ""
+}
+
+###
+
+### Missing device - expected 404 application/problem+json
+GET {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch-999
+Accept: application/json
+
+###
+
+### Duplicate device - expected 409 application/problem+json
+POST {{DeviceManagementWebAPI_HostAddress}}/api/devices
+Content-Type: application/json
+
+{
+  "deviceName": "Switch-101",
+  "deviceType": "Switch",
+  "sku": "Cisco",
+  "firmwareVersion": "17.9.4"
+}
+
+###
+
+### Invalid lifecycle state - expected 400 application/problem+json
+PUT {{DeviceManagementWebAPI_HostAddress}}/api/devices/Switch-101/firmware
+Content-Type: application/json
+
+{
+  "firmwareVersion": "17.9.5"
+}
+
+###---------------------end of Phase 3: Global Exception Handling: consistent errors and API documentation---------------------

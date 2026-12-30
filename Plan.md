@@ -106,13 +106,44 @@ it contains exactly what crosses the boundary, while the domain model remains pr
 
 **Goal:** Make errors predictable for clients and safer for production.
 
-- [ ] Add global exception-handling middleware.
-- [ ] Return consistent RFC 7807 `ProblemDetails` responses.
-- [ ] Standardize validation, not-found, conflict, and unexpected-error responses.
-- [ ] Ensure exception details are not exposed outside development.
-- [ ] Document response schemas and error examples in OpenAPI.
+Consistent error handling gives every client a stable boundary: successful responses describe resources, while failures describe the problem using the same structured fields. RFC 7807 `ProblemDetails` represents that contract with status, title, detail, type, and instance information. This phase separates expected validation or business failures from unexpected exceptions, so clients can react reliably without receiving internal stack details or database information in production.
 
-**Concepts learned:** exception boundaries, error contracts, HTTP semantics, and secure diagnostics.
+**Try/catch exception handling vs. global exception handling:**
+
+A `try/catch` block handles an exception inside a specific method or operation. It is useful when the code knows exactly how to recover, such as retrying a service call or throwing a clearer application error. The catch block usually belongs close to the failing operation.
+
+Analogy: a factory worker notices a particular machine overheating and immediately shuts down that machine. This is a local, specialized response.
+
+Global exception handling is a shared safety net placed around the complete ASP.NET Core request pipeline. A middleware catch block receives exceptions that were not handled by a specific controller, service, or filter and converts them into one consistent HTTP response. This is useful for unexpected failures that the application can report but not fully recover from.
+
+Analogy: the factory also has a central emergency system that handles any alarm the local workers did not handle. It records what happened and sends one standard status report instead of letting the whole factory stop without explanation.
+
+In this project, validation and known business outcomes are handled directly by the normal request flow and return `ProblemDetails`. `ExceptionHandlingMiddleware` is the final safety net for unhandled exceptions. Development can expose the real exception message for debugging, while production returns a safe generic message.
+
+**What does RFC mean?:** RFC means "Request for Comments." It is a numbered technical document that describes internet standards and agreed formats. An RFC is a specification; it does not mean that every API must use it, but following it makes the API more predictable for other developers and tools.
+
+**What is RFC 7807?:** RFC 7807 is the internet standard for describing an HTTP API problem in a machine-readable JSON or XML format. It gives APIs a common way to answer, "Something failed; what kind of failure was it?"
+
+**What is `ProblemDetails`?:** `ProblemDetails` is ASP.NET Core's implementation of the RFC 7807 response shape. It usually contains:
+
+- `type`: a reference that identifies the type of problem.
+- `title`: a short, human-readable summary, for example "Device not found."
+- `status`: the HTTP status number, such as 404 or 409.
+- `detail`: a more specific explanation of what happened.
+- `instance`: the request path or resource related to the problem.
+- `errors`: extra validation errors when `ValidationProblemDetails` is used.
+
+Analogy: instead of a customer service desk saying only "No," `ProblemDetails` gives a standard ticket with the problem category, summary, details, status code, and which request or device is involved.
+
+The implementation uses one global exception middleware as the final safety net, ASP.NET Core validation configuration for FluentValidation failures, and controller response metadata for OpenAPI.
+
+- [x] Add global exception-handling middleware.
+- [x] Return consistent RFC 7807 `ProblemDetails` responses.
+- [x] Standardize validation, not-found, conflict, invalid-state, and unexpected-error responses.
+- [x] Ensure exception details are not exposed outside development.
+- [x] Document response schemas and error examples in OpenAPI.
+
+**Concepts learned:** exception boundaries, error contracts, HTTP semantics, secure diagnostics, and API documentation.
 
 ### Phase 4 — CORS, health checks, and operational basics
 
