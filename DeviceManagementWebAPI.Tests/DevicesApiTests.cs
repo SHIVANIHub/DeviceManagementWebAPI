@@ -116,6 +116,79 @@ public sealed class DevicesApiTests
         Assert.Equal(HttpStatusCode.NotFound, secondDecommissionResponse.StatusCode);
     }
 
+    // Confirms that validation failures use a consistent RFC 7807 response contract.
+    [Fact]
+    public async Task CreateDevice_WithInvalidRequest_ReturnsValidationProblemDetails()
+    {
+        using var factory = CreateFactory();
+        using var client = CreateClient(factory);
+
+        var response = await client.PostAsync(
+            "/api/devices",
+            JsonContent("""
+            {
+              "deviceName": "InvalidDeviceName",
+              "deviceType": "Switch",
+              "sku": "",
+              "firmwareVersion": ""
+            }
+            """));
+
+        // Verify both HTTP semantics and the RFC 7807 media type before inspecting the JSON payload.
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("application/problem+json", response.Content.Headers.ContentType?.ToString());
+
+        // Parse the response body and read only the documented fields needed for this contract assertion.
+        var json = await response.Content.ReadAsStringAsync();
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        var root = document.RootElement;
+
+        // These assertions protect the status and title values and require a structured errors collection.
+        Assert.Equal(400, root.GetProperty("status").GetInt32());
+        Assert.Equal("The request contains invalid values.", root.GetProperty("title").GetString());
+        Assert.True(root.TryGetProperty("errors", out var errors));
+        Assert.True(errors.ValueKind == System.Text.Json.JsonValueKind.Object);
+    }
+
+    // Confirms that missing and duplicate resources use distinct Problem Details contracts.
+    [Fact]
+    public async Task MissingAndDuplicateDevices_ReturnProblemDetails()
+    {
+        using var factory = CreateFactory();
+        using var client = CreateClient(factory);
+
+        // The missing-device request exercises the controller's not-found Problem Details branch.
+        var missingResponse = await client.GetAsync("/api/devices/Switch-999");
+        Assert.Equal(HttpStatusCode.NotFound, missingResponse.StatusCode);
+        Assert.Contains("application/problem+json", missingResponse.Content.Headers.ContentType?.ToString());
+
+        var missingJson = await missingResponse.Content.ReadAsStringAsync();
+        using var missingDocument = System.Text.Json.JsonDocument.Parse(missingJson);
+        Assert.Equal("Device not found.", missingDocument.RootElement.GetProperty("title").GetString());
+
+        var requestJson = """
+        {
+          "deviceName": "Switch-910",
+          "deviceType": "Switch",
+          "sku": "Cisco",
+          "firmwareVersion": "17.9.4"
+        }
+        """;
+
+        // Send the same payload twice: the first request creates the resource and the second detects the duplicate.
+        var firstResponse = await client.PostAsync("/api/devices", JsonContent(requestJson));
+        var duplicateResponse = await client.PostAsync("/api/devices", JsonContent(requestJson));
+
+        // The successful status differs from the conflict status, while both business outcomes remain machine-readable.
+        Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
+        Assert.Contains("application/problem+json", duplicateResponse.Content.Headers.ContentType?.ToString());
+
+        var duplicateJson = await duplicateResponse.Content.ReadAsStringAsync();
+        using var duplicateDocument = System.Text.Json.JsonDocument.Parse(duplicateJson);
+        Assert.Equal("Device already exists.", duplicateDocument.RootElement.GetProperty("title").GetString());
+    }
+
     // Creates a test server using the application's real startup configuration.
     private static WebApplicationFactory<Program> CreateFactory() => new();
     /*

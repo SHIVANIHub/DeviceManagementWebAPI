@@ -6,6 +6,7 @@ using DeviceManagementWebAPI.Validators;
 using FluentValidation;
 // Provides ASP.NET Core integration for automatic request model validation.
 using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Mvc;
 using DeviceManagementWebAPI.Services;
 using DeviceManagementWebAPI.Storage;
 using System.Text.Json.Serialization;
@@ -25,6 +26,28 @@ public class Program
         // The converter writes enum names such as "Switch" and "Online" instead of numbers.
         builder.Services.AddControllers()
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+        // Returns validation failures as RFC 7807 Problem Details instead of framework defaults.
+        // This factory handles automatic [ApiController] model-state failures as well as FluentValidation failures.
+        // ValidationProblemDetails adds an "errors" object while retaining the standard problem fields.
+        builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+        {
+            options.InvalidModelStateResponseFactory = context =>
+            {
+                ValidationProblemDetails problem = new ValidationProblemDetails(context.ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "The request contains invalid values.",
+                    Type = "https://tools.ietf.org/html/rfc7807#validation",
+                    Instance = context.HttpContext.Request.Path
+                };
+
+                return new BadRequestObjectResult(problem)
+                {
+                    ContentTypes = { "application/problem+json" }
+                };
+            };
+        });
 
         // Enables FluentValidation to execute validators during ASP.NET Core model binding
         // and add failures to ModelState before controller actions run.
@@ -55,6 +78,9 @@ public class Program
         {
             app.MapOpenApi();
         }
+
+        // Converts unexpected exceptions into a consistent Problem Details response.
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
 
         // Adds request timing and structured request logging to the pipeline.
         app.UseMiddleware<RequestLoggingMiddleware>();

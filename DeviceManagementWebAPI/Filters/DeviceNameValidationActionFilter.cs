@@ -1,6 +1,7 @@
 using DeviceManagementWebAPI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.Text.RegularExpressions;
 
 namespace DeviceManagementWebAPI.Filters;
@@ -59,11 +60,39 @@ public sealed class DeviceNameValidationActionFilter : IActionFilter
     private static bool IsValid(string? deviceName) =>
         !string.IsNullOrWhiteSpace(deviceName) && DeviceNamePattern.IsMatch(deviceName);
 
-    // Builds the 400 Bad Request response sent when the name is invalid.
+    /*
+     * // Builds the 400 Bad Request response sent when the name is invalid.
     private static BadRequestObjectResult CreateBadRequest(string? deviceName) =>
         new(new
         {
             error = $"The device name '{deviceName}' is invalid.",
             expectedFormat = "Use alphabets (word), a hyphen, and exactly three numbers, for example Switch-101."
         });
+     * 
+     */
+
+    // Builds the RFC 7807 400 response sent when the name is invalid.
+    private static BadRequestObjectResult CreateBadRequest(string? deviceName)
+    {
+        // ModelStateDictionary supplies the standard errors collection used by ValidationProblemDetails.
+        // One key is created for the route field so clients can associate the message with deviceName.
+        ModelStateDictionary modelState = new ModelStateDictionary();
+        modelState.AddModelError("deviceName", $"The device name '{deviceName}' is invalid. Use alphabets (word), a hyphen, and exactly three numbers, for example Switch-101.");
+
+        // ValidationProblemDetails preserves the standard status/title/type/instance fields
+        // and serializes each model-state entry inside the RFC 7807 errors object.
+        ValidationProblemDetails problem = new ValidationProblemDetails(modelState)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = "The request contains invalid values.",
+            Type = "https://tools.ietf.org/html/rfc7807#validation",
+            Instance = "/api/devices"
+        };
+
+        // Explicitly set the media type so clients and OpenAPI consumers receive Problem Details JSON.
+        return new BadRequestObjectResult(problem)
+        {
+            ContentTypes = { "application/problem+json" }
+        };
+    }
 }
